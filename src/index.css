@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    background-color: #f0f2f5;
+  }
+}
+.cmsModal button,.cmsModal select,.handle{cursor:pointer}
+.cmsModal button:hover{filter:brightness(.91);color:#008eef}
+.cmsModal .primary,.handle{background:#0098ff;color:white;border-radius:3px;padding:0 20px;height:24px}
+.cmsModal .primary:hover,.cmsModal .handle:hover{color:white}
+.cmsDrawer{margin:0 0 0 auto;width:calc(95vw + 28px);max-width:100vw;height:100dvh;max-height:100dvh;animation:openPath .28s ease-out}
+@keyframes openPath{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.handle{writing-mode:vertical-rl;transform:rotate(180deg);height:96px;width:28px;padding:8px 5px}
+.query{color:#ffdc99;background:#454b60;border-radius:3px;padding:3px 6px;font-size:11px}
+.linkSplitter{width:12px;flex:none;margin-right:8px;display:grid;place-items:center;cursor:col-resize;touch-action:none;user-select:none;background:linear-gradient(#e5e7eb,#e5e7eb) center/1px 100% no-repeat}
+.linkSplitter:after{content:"";width:4px;height:36px;border-radius:4px;background:#cbd5e1}
+.linkSplitter:is(:hover,:active,:focus-visible){background-image:linear-gradient(#0098ff,#0098ff)}
+.linkSplitter:is(:hover,:active,:focus-visible):after{background:#0098ff}
+.linkPane{container-type:inline-size}
+.controllerLink{display:flex;flex:1;min-width:0;white-space:pre}
+.controllerSuffix{flex:none}
+@container(max-width:360px){
+ .controllerLink{flex-direction:column;line-height:17px}
+ .controllerSuffix{color:#64748b;font-weight:400;white-space:normal}
+ .linkPane>label:has(.controllerLink),.linkPane>div:has(.controllerLink){height:44px}
+}
+.assocTools>button{display:flex;align-items:center;gap:4px;line-height:14px}
+.assocTools>button:not(:last-of-type){border-right:1px solid #e5e7eb;padding-right:12px}
+.assocTools>button svg:first-child{color:#0098ff}

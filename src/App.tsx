@@ -2096,8 +2096,8 @@ function Sessions({tcp,query,kind,items,controller}:{controller:string,tcp:boole
  return <section className="text-xs text-[#555] relative">
  <div className="flex items-center gap-4 h-9 px-4">
  <button className="flex items-center gap-1 cursor-pointer hover:text-sky-500" onClick={()=>show(!menu)}><SlidersHorizontal size={14} color="#0091ff"/>选择KPI<ChevronDown size={12}/></button>
- <button className="flex items-center gap-1 shrink-0 text-[#0091ff] cursor-pointer hover:text-sky-500" onClick={()=>{show(false);if(chosen.length!==1){warn('请选择一条会话进行关联');return}warn('');link(rows.find(r=>r.id===chosen[0])!.data)}}><Combine size={15} color="#0091ff"/>全息会话关联</button>
- {notice&&<span role="alert" className="text-orange-600">{notice}</span>}
+ {tcp&&<button className="flex items-center gap-1 shrink-0 text-[#0091ff] cursor-pointer hover:text-sky-500" onClick={()=>{show(false);if(chosen.length!==1){warn('请选择一条会话进行关联');return}warn('');link(rows.find(r=>r.id===chosen[0])!.data)}}><Combine size={15} color="#0091ff"/>全息会话关联</button>}
+ {tcp&&notice&&<span role="alert" className="text-orange-600">{notice}</span>}
  {menu&&<div className="absolute top-8 left-0 z-30 bg-white shadow-lg border border-gray-200 p-3 grid gap-2">{labels.map((v,k)=>k>=9&&<label key={k} className="flex items-center gap-2"><input type="checkbox" checked={!hidden.includes(k)} onChange={()=>hide(hidden.includes(k)?hidden.filter(x=>x!==k):[...hidden,k])}/>{v}</label>)}</div>}
  {chosen.length>0&&<button className="text-sky-500 cursor-pointer" onClick={()=>exportRows(rows.filter(r=>chosen.includes(r.id)))}>导出已选（{chosen.length}）</button>}
  <span className="ml-auto shrink-0 text-slate-400">共 {rows.length} 条</span>
@@ -2116,7 +2116,7 @@ function Sessions({tcp,query,kind,items,controller}:{controller:string,tcp:boole
  </tr>)}</tbody></table>
  {!rows.length&&<div className="py-12 text-center text-slate-400">{items.length?'未找到匹配的会话，请调整检索条件':'请先选择分析对象'}</div>}
  </div>
- {linked&&<Association controller={controller} d={linked} rows={rows.map(r=>r.data)} close={()=>link(null)} operate={operate}/>}
+ {tcp&&linked&&<Association controller={controller} d={linked} rows={rows.map(r=>r.data)} close={()=>link(null)} operate={operate}/>}
  {action&&<Packet {...action} close={()=>open(null)}/>}
  </section>
 }
@@ -2183,6 +2183,9 @@ function Association({d,rows,close,operate,controller}:any){
  const focus=data[path.indexOf(active)]||d
  const iface=d[0].includes(' / ')?d[0]:'接口1 / DataCenter-SH'
  const labelFor=(l:string)=>l+' / '+iface+' / '+controller
+ const visibleLinks=links.filter(l=>labelFor(l).toLowerCase().includes(term.toLowerCase()))
+ const selectable=visibleLinks.filter(l=>l!==d[8])
+ const selectedCount=selectable.filter(l=>checked.includes(l)).length
  const linkName=(l:string)=><span className="controllerLink" title={labelFor(l)}><span className="truncate">{l} / {iface}</span><span className="controllerSuffix"> / {controller}</span></span>
  function add(front:boolean){
  const next=links.find(l=>checked.includes(l)&&!path.includes(l))||links.find(l=>!path.includes(l))
@@ -2197,8 +2200,15 @@ function Association({d,rows,close,operate,controller}:any){
  <div className="flex gap-1 items-center h-8 text-slate-600"><PathIcon color="#0091ff" size={14}/><b className="min-w-0 flex-1">{linkName(d[8])}</b><button title="隐藏链路" onClick={()=>sidebar(false)}><PanelLeftClose size={14}/></button></div>
  <div className="flex gap-2 my-3 flex-wrap"><button className="primary flex gap-1 items-center" onClick={()=>{setPath(checked);pick(d[8])}}><Combine size={13}/>基础关联</button><button className="flex items-center gap-1 px-5 bg-gray-100 rounded-xs" onClick={()=>{check([d[8]]);setPath([d[8]]);pick(d[8]);search('');scale(100)}}><RotateCw size={13}/>重置</button></div>
  <label className="border border-gray-200 h-6 rounded-xs flex items-center px-2 gap-2"><Search size={13} color="#aaa"/><input placeholder="搜索" value={term} className="outline-none" onChange={e=>search(e.target.value)}/></label>
- <p className="mt-4 mb-2">已选 {checked.length} 条链路</p>
- {links.filter(l=>labelFor(l).toLowerCase().includes(term.toLowerCase())).map(l=><label key={l} className="flex gap-2 h-8 items-center"><input type="checkbox" checked={checked.includes(l)} disabled={l===d[8]} onChange={e=>check(e.target.checked?[...checked,l]:checked.filter(v=>v!==l))}/><Plug size={15} color="#0091ff"/>{linkName(l)}{l===d[8]&&<small className="query">查询链路</small>}</label>)}
+ <div className="mt-4 mb-2 flex items-center gap-2">
+ <label className="flex items-center gap-2">
+ <input type="checkbox" disabled={!selectable.length}
+ checked={selectedCount>0 && selectedCount===selectable.length}
+ ref={el=>{if(el) el.indeterminate=selectedCount>0 && selectedCount<selectable.length}}
+ onChange={e=>check(e.target.checked ? [...new Set([...checked,...selectable])] : checked.filter(l=>!selectable.includes(l)))}/>
+ 全选</label><span className="ml-auto">已选 {checked.length} 条链路</span>
+ </div>
+ {visibleLinks.map(l=><label key={l} className="flex gap-2 h-8 items-center"><input type="checkbox" checked={checked.includes(l)} disabled={l===d[8]} onChange={e=>check(e.target.checked?[...checked,l]:checked.filter(v=>v!==l))}/><Plug size={15} color="#0091ff"/>{linkName(l)}{l===d[8]&&<small className="query">查询链路</small>}</label>)}
  </aside>
  <div role="separator" aria-label="调整链路列表宽度" aria-orientation="vertical" title="左右拖动调整宽度，双击恢复默认" tabIndex={0}
  className="linkSplitter"
